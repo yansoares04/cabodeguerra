@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cabo de Guerra: Battle Edition</title>
+    <style>
+        :root { --time-a: #3498db; --time-b: #2ecc71; --accent: #f39c12; }
+
+        body { 
+            font-family: 'Arial Black', sans-serif; 
+            margin: 0; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            color: #333;
+            background-color: #fdfdfd;
+            /* A imagem de fundo agora é carregada via Base64 (está embutida no código abaixo) */
+            background-image: linear-gradient(rgba(255,255,255,0.4), rgba(255,255,255,0.4)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Ctext x='10' y='30' font-family='Arial' font-size='20' fill='%23ff5f5f' opacity='0.3'%3E1%3C/text%3E%3Ctext x='50' y='20' font-family='Arial' font-size='25' fill='%235fafff' opacity='0.3'%3E8%3C/text%3E%3Ctext x='80' y='40' font-family='Arial' font-size='18' fill='%235fff5f' opacity='0.3'%3E3%3C/text%3E%3Ctext x='20' y='80' font-family='Arial' font-size='22' fill='%23ffcf5f' opacity='0.3'%3E5%3C/text%3E%3Ctext x='60' y='90' font-family='Arial' font-size='28' fill='%23af5fff' opacity='0.3'%3E2%3C/text%3E%3Ctext x='40' y='60' font-family='Arial' font-size='15' fill='%23333' opacity='0.2'%3E+%3C/text%3E%3Ctext x='10' y='95' font-family='Arial' font-size='15' fill='%23333' opacity='0.2'%3E=%3C/text%3E%3C/svg%3E");
+            background-size: 150px;
+            background-repeat: repeat;
+        }
+        
+        .screen { 
+            background: rgba(255, 255, 255, 0.98);
+            width: 95%; max-width: 500px; 
+            padding: 25px; 
+            border-radius: 40px; 
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+            text-align: center; 
+            position: relative; 
+            border: 6px solid #333;
+            backdrop-filter: blur(5px);
+        }
+        
+        #game-screen, #victory-screen { display: none; }
+
+        .setup-group { margin-bottom: 20px; text-align: left; }
+        label { display: block; margin-bottom: 5px; color: #555; font-size: 0.9rem; font-weight: bold; }
+        input[type="text"] { width: 100%; padding: 15px; border: 3px solid #333; border-radius: 15px; box-sizing: border-box; font-size: 1.1rem; }
+        .grid-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .diff-btn { padding: 12px; border: 3px solid #ddd; border-radius: 15px; cursor: pointer; background: #f9f9f9; transition: 0.2s; text-align: center; font-size: 0.9rem;}
+        .diff-btn.active { border-color: #333; background: var(--accent); color: white; }
+
+        #timer-container { width: 100%; height: 15px; background: #eee; border-radius: 10px; margin: 20px 0; overflow: hidden; border: 2px solid #333; }
+        #timer-bar { height: 100%; width: 100%; background: var(--accent); transition: width 0.1s linear; }
+
+        #tug-of-war { position: relative; height: 70px; background: #222; margin: 25px 0; border-radius: 35px; display: flex; overflow: hidden; border: 5px solid #000; }
+        #side-a { height: 100%; background: var(--time-a); width: 50%; transition: width 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); border-right: 2px solid white; }
+        #side-b { height: 100%; background: var(--time-b); width: 50%; transition: width 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        #rope-center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 3rem; z-index: 10; transition: left 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+        #question { font-size: 4.5rem; margin: 10px 0; color: #222; letter-spacing: -2px; }
+        .options { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .opt-btn { padding: 22px; font-size: 2.2rem; border: 4px solid #333; border-radius: 20px; background: white; cursor: pointer; box-shadow: 0 8px 0 #333; transition: 0.1s; }
+        .opt-btn:active { transform: translateY(6px); box-shadow: none; }
+        
+        .correct { background: #27ae60 !important; color: white; border-color: #1e8449 !important; }
+        .wrong { background: #c0392b !important; color: white; border-color: #922b21 !important; }
+    </style>
+</head>
+<body>
+
+<div id="setup-screen" class="screen">
+    <h1 style="margin:0; font-size: 2.5rem;">⚔️ DUELO MATEMÁTICO</h1>
+    <div class="setup-group">
+        <input type="text" id="name-a" placeholder="Time Azul" value="Time Azul">
+        <input type="text" id="name-b" placeholder="Time Verde" value="Time Verde" style="margin-top:10px">
+    </div>
+    <div class="setup-group">
+        <label>DIFICULDADE:</label>
+        <div class="grid-options">
+            <div class="diff-btn active" onclick="setDiff(1, this)">FÁCIL</div>
+            <div class="diff-btn" onclick="setDiff(2, this)">MÉDIO</div>
+            <div class="diff-btn" onclick="setDiff(3, this)">DIFÍCIL</div>
+        </div>
+    </div>
+    <div class="setup-group">
+        <label>OPERAÇÕES:</label>
+        <div class="grid-options" style="font-size: 0.85rem;">
+            <label><input type="checkbox" class="op-check" value="+" checked> Soma</label>
+            <label><input type="checkbox" class="op-check" value="-" checked> Subtração</label>
+            <label><input type="checkbox" class="op-check" value="*"> Multiplicação</label>
+            <label><input type="checkbox" class="op-check" value="/"> Divisão</label>
+        </div>
+    </div>
+    <button onclick="startGame()" style="width:100%; padding:22px; border-radius:20px; background:#333; color:white; border:none; font-size:1.6rem; cursor:pointer; font-family: 'Arial Black';">ESTOU PRONTO!</button>
+</div>
+
+<div id="game-screen" class="screen">
+    <div id="timer-container"><div id="timer-bar"></div></div>
+    <div id="tug-of-war">
+        <div id="side-a"></div>
+        <div id="side-b"></div>
+        <div id="rope-center">🤝</div>
+    </div>
+    <div id="turn-display" style="padding:12px; border-radius:15px; color:white; margin-bottom:15px; font-size: 1.2rem; border: 3px solid #333;"></div>
+    <div id="question">--</div>
+    <div class="options" id="options"></div>
+</div>
+
+<div id="victory-screen" class="screen">
+    <h1 id="winner-msg" style="font-size: 2.5rem;"></h1>
+    <div style="font-size: 7rem; margin: 20px 0;">🏆</div>
+    <button onclick="location.reload()" style="padding:25px; border-radius:20px; background:#333; color:white; border:none; width:100%; font-size: 1.5rem; cursor:pointer; font-family: 'Arial Black';">JOGAR NOVAMENTE</button>
+</div>
+
+<script>
+    let score = 50, turn = "A", diff = 1, timerObj, timeLeft = 100;
+    let names = {A: "", B: ""}, ops = [], answer = 0;
+
+    const audio = new (window.AudioContext || window.webkitAudioContext)();
+    function beep(f, t='sine') {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.type = t; o.frequency.value = f; g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime+0.5);
+        o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime+0.5);
+    }
+
+    function setDiff(d, btn) {
+        diff = d;
+        document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    function startGame() {
+        names.A = document.getElementById('name-a').value || "Time Azul";
+        names.B = document.getElementById('name-b').value || "Time Verde";
+        ops = Array.from(document.querySelectorAll('.op-check:checked')).map(c => c.value);
+        if(!ops.length) return alert("Selecione uma operação!");
+        document.getElementById('setup-screen').style.display = 'none';
+        document.getElementById('game-screen').style.display = 'block';
+        updateUI();
+        generateTask();
+    }
+
+    function generateTask() {
+        clearInterval(timerObj);
+        startTimer();
+        const op = ops[Math.floor(Math.random()*ops.length)];
+        let n1, n2, s, range = diff === 1 ? 10 : (diff === 2 ? 40 : 100);
+
+        if(op==='+'){ n1=r(range); n2=r(range); answer=n1+n2; s="+"; }
+        else if(op==='-'){ n1=r(range); n2=r(n1); answer=n1-n2; s="-"; }
+        else if(op==='*'){ n1=r(diff*3+2); n2=r(10); answer=n1*n2; s="×"; }
+        else { answer=r(10); n2=r(diff*2+2); n1=answer*n2; s="÷"; }
+
+        document.getElementById('question').innerText = `${n1}${s}${n2}`;
+        const choices = new Set([answer]);
+        while(choices.size<4) choices.add(answer + r(10) - 5);
+        const optCont = document.getElementById('options');
+        optCont.innerHTML = '';
+        Array.from(choices).sort(()=>Math.random()-0.5).forEach(c => {
+            if(c >= 0) {
+                const b = document.createElement('button');
+                b.className = 'opt-btn'; b.innerText = c;
+                b.onclick = () => check(c, b);
+                optCont.appendChild(b);
+            }
+        });
+    }
+
+    function r(m) { return Math.floor(Math.random()*m)+1; }
+
+    function startTimer() {
+        timeLeft = 100;
+        const speed = diff === 1 ? 0.7 : (diff === 2 ? 1.1 : 1.7);
+        timerObj = setInterval(() => {
+            timeLeft -= speed;
+            document.getElementById('timer-bar').style.width = timeLeft + "%";
+            if(timeLeft <= 0) {
+                clearInterval(timerObj);
+                beep(150, 'sawtooth');
+                turn === "A" ? score += 8 : score -= 8;
+                updateRope();
+                nextTurn();
+            }
+        }, 100);
+    }
+
+    function check(val, btn) {
+        clearInterval(timerObj);
+        document.getElementById('options').style.pointerEvents = 'none';
+        if(val === answer) {
+            beep(600); btn.classList.add('correct');
+            let power = timeLeft > 60 ? 14 : 9;
+            turn === "A" ? score -= power : score += power;
+        } else {
+            beep(200, 'square'); btn.classList.add('wrong');
+            turn === "A" ? score += 4 : score -= 4;
+        }
+        updateRope();
+        setTimeout(() => {
+            if(score <= 5) endGame(names.A);
+            else if(score >= 95) endGame(names.B);
+            else nextTurn();
+        }, 600);
+    }
+
+    function updateRope() {
+        score = Math.max(0, Math.min(100, score));
+        document.getElementById('side-a').style.width = score + "%";
+        document.getElementById('side-b').style.width = (100 - score) + "%";
+        document.getElementById('rope-center').style.left = score + "%";
+    }
+
+    function nextTurn() {
+        turn = (turn === "A") ? "B" : "A";
+        updateUI();
+        generateTask();
+    }
+
+    function updateUI() {
+        const t = document.getElementById('turn-display');
+        t.style.background = turn === "A" ? "var(--time-a)" : "var(--time-b)";
+        t.innerText = "VEZ DE: " + (turn === "A" ? names.A : names.B);
+        document.getElementById('options').style.pointerEvents = 'auto';
+    }
+
+    function endGame(w) {
+        clearInterval(timerObj);
+        document.getElementById('game-screen').style.display = 'none';
+        document.getElementById('victory-screen').style.display = 'block';
+        document.getElementById('winner-msg').innerText = "VITÓRIA: " + w + "!";
+    }
+</script>
+</body>
+</html>
